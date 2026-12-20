@@ -1,0 +1,182 @@
+name: Agent perbaiki wajah
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_version:
+        description: "Nama versi hasil, misalnya v7"
+        required: true
+        default: "v7"
+        type: string
+      rounds:
+        description: "Jumlah putaran render dan kritik, minimal 3"
+        required: true
+        default: "3"
+        type: string
+      focus:
+        description: "Catatan fokus tambahan, boleh kosong"
+        required: false
+        default: ""
+        type: string
+      provider:
+        description: "Jalur model"
+        required: true
+        default: "deepseek-api"
+        type: choice
+        options:
+          - deepseek-api
+          - opencode-paid
+          - opencode-free
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: agent-face
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      TARGET_VERSION: ${{ inputs.target_version }}
+      ROUNDS: ${{ inputs.rounds }}
+      FOCUS: ${{ inputs.focus }}
+      PROVIDER: ${{ inputs.provider }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validasi input dan secret
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$TARGET_VERSION" in
+            *[!a-zA-Z0-9._-]*|"") echo "::error::target_version hanya boleh huruf, angka, titik, strip, underscore."; exit 1;;
+          esac
+          if ! [[ "$ROUNDS" =~ ^[0-9]+$ ]] || [ "$ROUNDS" -lt 3 ] || [ "$ROUNDS" -gt 8 ]; then
+            echo "::error::rounds harus angka 3 sampai 8."
+            exit 1
+          fi
+          case "$PROVIDER" in
+            deepseek-api)
+              if [ -z "$DEEPSEEK_API_KEY" ]; then
+                echo "::error::Secret DEEPSEEK_API_KEY belum ada. Tambahkan di Settings, Secrets and variables, Actions, lalu jalankan lagi. Tidak ada biaya yang keluar."
+                exit 1
+              fi
+              echo "MODEL=deepseek/deepseek-flash" >> "$GITHUB_ENV"
+              ;;
+            opencode-paid)
+              if [ -z "$OPENCODE_API_KEY" ]; then
+                echo "::error::Secret OPENCODE_API_KEY belum ada. Tambahkan di Settings, Secrets and variables, Actions, lalu jalankan lagi."
+                exit 1
+              fi
+              echo "MODEL=opencode/deepseek-v4.1-flash" >> "$GITHUB_ENV"
+              ;;
+            opencode-free)
+              echo "::warning::Jalur gratis OpenCode pernah timeout dan tidak dijamin stabil."
+              echo "MODEL=opencode/deepseek-v4.1-flash-free" >> "$GITHUB_ENV"
+              ;;
+            *) echo "::error::provider tidak dikenal: $PROVIDER"; exit 1;;
+          esac
+
+      - name: Buat branch kerja agent
+        shell: bash
+        run: |
+          set -euo pipefail
+          BRANCH="agent/${TARGET_VERSION}-${GITHUB_RUN_ID}"
+          echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
+          git config user.name "rezal-face-agent"
+          git config user.email "rezal-face-agent@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Pasang Blender dan dependensi
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender > /tmp/apt-blender.log 2>&1 || { tail -50 /tmp/apt-blender.log; exit 1; }
+          blender --version | head -1
+          python3 -m pip install --quiet --upgrade pip
+          python3 -m pip install --quiet -r requirements.txt
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Pasang OpenCode
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install -g --no-audit --no-fund @opencode/cli@2.5.1
+          opencode --version
+
+      - name: Decode aset dan cek render awal
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/decode_assets.py
+          python3 scripts/inspect_glb.py assets/decoded/models/wajah-rezal-v5-1.glb
+          mkdir -p output
+          node scripts/render_contact.mjs --glb assets/decoded/models/wajah-rezal-v5-1.glb --out output/round-0-contact.png --label V5.1
+
+      - name: Jalankan OpenCode agent DeepSeek
+        shell: bash
+        timeout-minutes: 150
+        run: |
+          set -euo pipefail
+          echo "Model: $MODEL target: $TARGET_VERSION putaran: $ROUNDS"
+          opencode run --auto --standalone --model "$MODEL" \
+            --file assets/decoded/input/depan-closed-original.png \
+            --file assets/decoded/input/kiri-closed-original.png \
+            --file assets/decoded/input/kanan-closed-original.png \
+            --file assets/decoded/reference/contact-sheet-v5-1-v1.png \
+            --file assets/decoded/reference/contact-sheet-v6-v1.png \
+            "Baca AGENTS.md dan PROMPT.md di repo ini lalu kerjakan tugasnya sampai selesai. TARGET_VERSION=$TARGET_VERSION ROUNDS=$ROUNDS FOCUS=$FOCUS. Mulai dari v5.1, bukan v6. Minimal $ROUNDS putaran render dan kritik visual. Output wajib lengkap di folder output dan lolos scripts/verify_output.py. Jangan commit, jangan buat PR, jangan menyatakan hasil sudah mirip."
+
+      - name: Verifikasi output agent
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_output.py
+          python3 scripts/inspect_glb.py "output/wajah-rezal-${TARGET_VERSION}.glb"
+
+      - name: Upload artifact hasil
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wajah-${{ inputs.target_version }}-${{ github.run_id }}
+          path: output/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Commit, push, dan buat pull request
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add output scripts
+          if git diff --cached --quiet; then
+            echo "::error::Agent tidak menghasilkan perubahan output atau script."
+            exit 1
+          fi
+          git commit -m "Agent: wajah ${TARGET_VERSION} dari basis v5.1"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Wajah ${TARGET_VERSION} hasil agent DeepSeek" \
+            --body "Hasil run manual ${GITHUB_RUN_ID}, provider ${PROVIDER}, model ${MODEL}, ${ROUNDS} putaran. Basis v5.1, v6 hanya referensi kegagalan. Lihat output/contact-sheet-${TARGET_VERSION}.png dan output/laporan-${TARGET_VERSION}.md. Jangan merge sebelum manusia menilai kemiripannya lawan stiker asli."
