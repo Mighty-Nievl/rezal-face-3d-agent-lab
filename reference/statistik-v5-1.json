@@ -1,0 +1,79 @@
+{
+  "raw_vertices": 554407,
+  "raw_faces": 1108874,
+  "head_vertices": 62470,
+  "head_faces": 124998,
+  "bounds": [
+    [
+      -0.8188870947891965,
+      -0.8623581759100745,
+      -0.7591742145522998
+    ],
+    [
+      0.8105291809440679,
+      0.9913183220339943,
+      0.7210757485824398
+    ]
+  ],
+  "file": "/home/hatch/workspace/karakter-3d-rezal/v5-stiker/final/wajah-rezal-v5-1.glb",
+  "bytes": 6771352,
+  "nodes": [
+    "Kepala",
+    "KepalaMeshNode",
+    "Rahang",
+    "MataKiri",
+    "PupilKiri",
+    "MataKanan",
+    "PupilKanan",
+    "MulutDalam",
+    "BolaMataKiri",
+    "IrisKiri",
+    "PupilHitamKiri",
+    "KilauMataKiri",
+    "KelopakKiri",
+    "AlisKiri",
+    "BolaMataKanan",
+    "IrisKanan",
+    "PupilHitamKanan",
+    "KilauMataKanan",
+    "KelopakKanan",
+    "AlisKanan",
+    "Kacamata",
+    "LensaKacamata",
+    "RonggaMulut",
+    "GigiAtas",
+    "Lidah",
+    "BibirAtas",
+    "BibirBawah",
+    "KumisKiri",
+    "KumisKanan"
+  ],
+  "morphs": [
+    "Senyum",
+    "MulutBuka",
+    "Kedip"
+  ],
+  "parts": [
+    "BolaMataKiri",
+    "IrisKiri",
+    "PupilHitamKiri",
+    "KilauMataKiri",
+    "KelopakKiri",
+    "AlisKiri",
+    "BolaMataKanan",
+    "IrisKanan",
+    "PupilHitamKanan",
+    "KilauMataKanan",
+    "KelopakKanan",
+    "AlisKanan",
+    "Kacamata",
+    "LensaKacamata",
+    "RonggaMulut",
+    "GigiAtas",
+    "Lidah",
+    "BibirAtas",
+    "BibirBawah",
+    "KumisKiri",
+    "KumisKanan"
+  ]
+}

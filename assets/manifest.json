@@ -1,0 +1,61 @@
+{
+  "format": "gzip lalu base64, decode dengan scripts/decode_assets.py",
+  "assets": [
+    {
+      "source": "input/depan-closed-original.png",
+      "decoded_path": "assets/decoded/input/depan-closed-original.png",
+      "encoded_path": "assets/encoded/depan-closed-original.png.gz.b64",
+      "bytes": 413244,
+      "sha256": "473877561897d5616a5fbbe33ebb58db9c3df1c206e62b49982c4bb9e408c60e"
+    },
+    {
+      "source": "input/kiri-closed-original.png",
+      "decoded_path": "assets/decoded/input/kiri-closed-original.png",
+      "encoded_path": "assets/encoded/kiri-closed-original.png.gz.b64",
+      "bytes": 431951,
+      "sha256": "0b351ff6d94f5b2e58555b0e0544d5e7528b1845e0d86935c89f6b0995dd0d06"
+    },
+    {
+      "source": "input/kanan-closed-original.png",
+      "decoded_path": "assets/decoded/input/kanan-closed-original.png",
+      "encoded_path": "assets/encoded/kanan-closed-original.png.gz.b64",
+      "bytes": 431140,
+      "sha256": "da67aac0ddae1420f7772439a398db078af8d4aeadb16c5589ff4abfcd279966"
+    },
+    {
+      "source": "input/depan-ei-original.png",
+      "decoded_path": "assets/decoded/input/depan-ei-original.png",
+      "encoded_path": "assets/encoded/depan-ei-original.png.gz.b64",
+      "bytes": 418046,
+      "sha256": "ff62ba5fd2e96923ce4f8f679c57c960cf550a17071e4433b223b3ac4e70cb25"
+    },
+    {
+      "source": "final/wajah-rezal-v5-1.glb",
+      "decoded_path": "assets/decoded/models/wajah-rezal-v5-1.glb",
+      "encoded_path": "assets/encoded/wajah-rezal-v5-1.glb.gz.b64",
+      "bytes": 6771352,
+      "sha256": "837f08d30536438fa55e4ac98d07fb96515f6077add863ec1135c0afd944f031"
+    },
+    {
+      "source": "final/wajah-rezal-v6.glb",
+      "decoded_path": "assets/decoded/models/wajah-rezal-v6.glb",
+      "encoded_path": "assets/encoded/wajah-rezal-v6.glb.gz.b64",
+      "bytes": 7135476,
+      "sha256": "f537cc0b5d5097802ee9465ce23f6ee29099a9976e1c4803cc333828168ecb3b"
+    },
+    {
+      "source": "final/contact-sheet-v5-1-v1.png",
+      "decoded_path": "assets/decoded/reference/contact-sheet-v5-1-v1.png",
+      "encoded_path": "assets/encoded/contact-sheet-v5-1-v1.png.gz.b64",
+      "bytes": 542465,
+      "sha256": "70f52ecba3b480d47ee804492e3875aeb011ade1f4d0c40cd3aea520dd970c26"
+    },
+    {
+      "source": "final/contact-sheet-v6-v1.png",
+      "decoded_path": "assets/decoded/reference/contact-sheet-v6-v1.png",
+      "encoded_path": "assets/encoded/contact-sheet-v6-v1.png.gz.b64",
+      "bytes": 635938,
+      "sha256": "1eec877eb8d486d10e72cac6403f1bdcfc00384f7b1bfd6fec8627d057b9e0eb"
+    }
+  ]
+}
