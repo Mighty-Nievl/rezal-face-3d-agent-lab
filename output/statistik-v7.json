@@ -1,0 +1,32 @@
+{
+  "target": "v7",
+  "basis": "assets/decoded/models/wajah-rezal-v5-1.glb",
+  "file": "output/wajah-rezal-v7.glb",
+  "ukuran_byte": 6603472,
+  "ukuran_mb": 6.298,
+  "sha256": "e35173e227fc9a387224be74a51661db0f3e2d222f77fcd0c65e35bfbc30ed3f",
+  "jumlah_mesh": 29,
+  "jumlah_node": 36,
+  "jumlah_material": 21,
+  "jumlah_vertex": 82387,
+  "jumlah_triangle": 163854,
+  "morph": [
+    "Kedip",
+    "MulutBuka",
+    "Senyum"
+  ],
+  "node_kontrol": [
+    "Kepala",
+    "Rahang",
+    "PupilKiri",
+    "PupilKanan",
+    "KelopakKiri",
+    "KelopakKanan",
+    "AlisKiri",
+    "AlisKanan",
+    "Kacamata",
+    "MulutDalam"
+  ],
+  "putaran": 3,
+  "catatan": "Semua angka ini hanya metadata teknis, bukan bukti kemiripan visual. Penilaian akhir tetap manusia."
+}
